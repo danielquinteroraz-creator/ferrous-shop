@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 (() => {
 const {root,main,escape:e,money}=F;
 const $=(selector,scope=document)=>scope.querySelector(selector);
@@ -37,16 +37,20 @@ function count(animate=false){
 F.reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function fly(source){
   if(!source||F.reduce.matches)return;
-  const image=source.querySelector('img'),target=$('#cart-toggle');
-  if(!image)return;
-  const a=image.getBoundingClientRect(),b=target.getBoundingClientRect(),clone=image.cloneNode();
-   const origin=a.bottom>0&&a.top<innerHeight?a:($('#buy')?.getBoundingClientRect()||a);
-  const x=origin.left+origin.width/2,y=Math.max(32,Math.min(innerHeight-32,origin.top+origin.height/2));
+  const target=$('#cart-toggle');
+  const a=source.getBoundingClientRect(), b=target.getBoundingClientRect();
+  const origin=a.bottom>0&&a.top<innerHeight?a:($('#buy')?.getBoundingClientRect()||a);
+  const x=Math.max(20,Math.min(innerWidth-20,origin.left+origin.width/2));
+  const y=Math.max(20,Math.min(innerHeight-20,origin.top+origin.height/2));
   const dx=b.left+b.width/2-x,dy=Math.max(22,b.top+b.height/2)-y;
-  clone.className='fly';
-  clone.style.left=x-38+'px';clone.style.top=y-38+'px';
-  document.body.append(clone);
-  clone.animate([{transform:'translate(0,0) scale(.92)'},{transform:'translate('+dx*.55+'px,'+(dy*.55-42)+'px) scale(.66)',offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.13)',opacity:0}],{duration:560,easing:'cubic-bezier(.3,.06,.2,1)'}).finished.then(()=>clone.remove(),()=>clone.remove());
+  const ember=document.createElement('i');ember.className='fly ember';ember.setAttribute('aria-hidden','true');
+  ember.style.left=x+'px';ember.style.top=y+'px';document.body.append(ember);
+  ember.animate([
+    {transform:'translate(0,0) scale(.5)',opacity:1},
+    {transform:'translate('+dx*.38+'px,'+(dy*.31-58)+'px) scale(1.4)',offset:.37},
+    {transform:'translate('+dx*.75+'px,'+(dy*.72-75)+'px) scale(.85)',offset:.73},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.18)',opacity:.18}
+  ],{duration:570,easing:'cubic-bezier(.33,.1,.47,1)'}).finished.then(()=>ember.remove(),()=>ember.remove());
 }
 F.add=(id,sku,qty,source)=>{
   const product=F.product(id),variant=product?.variants.find(v=>v.sku===sku);
@@ -80,6 +84,7 @@ function chrome(){
   $('#footer').innerHTML='<div class="footer-main"><div><img src="'+root+'assets/img/wordmark.svg" alt="Ferrous Supply Co." width="180" height="40"><p>Cast in Pittsburgh, PA<br>Made to be inherited.</p></div><nav aria-label="Store help">'+[['shipping','Shipping & returns'],['faq','FAQ'],['contact','Contact'],['track','Track a package'],['inbox','Demo mailbox'],['admin/index','Foundry office']].map(([path,label])=>'<a href="'+root+path+'.html">'+label+'</a>').join('')+'</nav></div><div class="footer-meta"><span>FERROUS SUPPLY CO. · PGH 15201</span><a href="'+root+'privacy.html">Privacy</a><a href="'+root+'terms.html">Terms</a><a href="'+root+'proposal.html">How this would go live</a></div>';
 }
 const card=(p,feature=false,span='')=>{
+ if((F.page==='shop'||F.page==='product')&&F.floorCard)return F.floorCard(p,feature,span);
  const inStock=p.variants.some(v=>v.stock),v=p.variants.find(v=>v.stock)||p.variants[0],href='product.html?p='+encodeURIComponent(p.id);
  return '<article class="tile '+(feature?'feature ':'')+span+'"><div class="tilt"><a class="tile-image" href="'+href+'" aria-label="'+e(p.title)+'">'+F.photo(p.photos[0],p.title,{sizes:'(max-width: 650px) 90vw, '+(feature?'55vw':'30vw')})+'</a><span class="tile-badge">'+(!inStock?'Sold out':v.stock<=3?v.stock+' left':e(p.category))+'</span><div class="shine"></div><div class="tile-caption"><div><h3><a href="'+href+'">'+e(p.title)+'</a></h3><span class="mono">'+money(v.price)+'</span></div>'+(inStock?'<button class="icon quick magnetic" data-add="'+e(p.id)+'" data-sku="'+e(v.sku)+'" aria-label="Quick add '+e(p.title)+'"><span>+</span></button>':F.link('Notify me',href,'outline'))+'</div></div></article>';
 };
@@ -181,10 +186,16 @@ F.pages.product=()=>{
   $('#notice').onsubmit=event=>{event.preventDefault();F.write('notices',[...F.read('notices'),{id:p.id,sku:selected().sku,email:event.target.elements.email.value}]);$('#notice-result').textContent='Saved in this browser. This demo sends no external email.';};
  };
 };
+const addFeedback=new WeakMap();
 document.addEventListener('click',event=>{
  const b=event.target.closest('[data-add]');if(!b)return;
  const ok=F.add(b.dataset.add,b.dataset.sku,1,b.closest('.tile'));
- if(ok){b.firstElementChild.textContent='✓';setTimeout(()=>{b.firstElementChild.textContent='+';},850);}
+ if(ok){
+  const label=b.firstElementChild,original=b.dataset.idleLabel??=label.textContent;
+  clearTimeout(addFeedback.get(b));
+  label.textContent=b.classList.contains('quick')?'✓':'Added';
+  addFeedback.set(b,setTimeout(()=>{label.textContent=original;},850));
+ }
 });
 F.motion=()=>{
  if(F.reduce.matches)return;
@@ -219,7 +230,3 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
 });
 })();
-
-
-
-

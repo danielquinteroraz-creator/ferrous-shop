@@ -6,6 +6,8 @@ A static, fictional cookware store that demonstrates product discovery, cart, te
 
 Double-click `index.html` for direct-file mode or serve this directory using any static HTTP server and open its local URL. No build, network dependencies, accounts or keys. HTTP mode stores demo data in localStorage. In direct-file mode navigation can carry browser state in the URL fragment. Use fictional details and keep direct-file demo URLs private.
 
+The Molten graphics run over HTTP in browsers with WebGL 2 and OffscreenCanvas. Three.js loads from the local vendor directory after the headline paints. Direct-file mode and browsers without WebGL use the photo and CSS presentation with the same commerce flow.
+
 ## Client acceptance test
 
 1. Open Shop, choose No. 10 Skillet, select Raw and add one to the cart. Open the cart and start checkout.
@@ -23,8 +25,8 @@ Reset from **Foundry office → Dashboard → Reset demo data**. This clears the
 
 - Root HTML pages and `admin/index.html` provide the storefront, office and information pages.
 - `css/site.css` and `css/admin.css` provide storefront, office and print styles.
+- `js/molten-store.js`, `js/molten/` and `css/molten.css` provide the furnace, scrolling showroom and product viewer. A single worker-owned renderer serves the graphics on each supported page.
 - `js/catalog.js` contains the seed catalog and state store. `js/shipping/` and `js/adapters/` supply the simulated service contracts.
 - `emails/templates.js` builds inline-styled, table-based HTML emails without HTTP template fetches.
 - `assets/` contains local font files and licensed font notices, generated photography and marks.
 - `PROPOSAL.md` and `proposal.html` describe the Shopify launch.
-
