@@ -303,5 +303,3 @@ body.molten-fallback .hero-gl{background:#1c0f09 url('../assets/img/pour-600.web
  .showroom-model{min-height:0}
 }
 
-.showroom-footer .hint-touch{display:none}
-@media (hover:none),(pointer:coarse){.showroom-footer .hint-hover{display:none}.showroom-footer .hint-touch{display:inline}}

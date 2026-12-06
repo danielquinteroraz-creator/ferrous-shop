@@ -34,7 +34,7 @@
         <div class="showroom-pin">
           <header class="showroom-header"><div><p class="eyebrow">FERROUS FOUNDRY / RANGE 01</p><h2 id="showroom-title">The showroom.</h2></div><div class="showroom-controls"><button class="icon" type="button" id="showroom-prev" aria-label="Previous product">‹</button><span class="mono" id="showroom-count">01 / 09</span><button class="icon" type="button" id="showroom-next" aria-label="Next product">›</button></div></header>
           <div class="showroom-window"><div class="showroom-track">${editions.map((id,i)=>preview(F.product(id),i)).join('')}</div></div>
-          <div class="showroom-footer mono"><span class="hint-hover">SCROLL OVER A PIECE TO ADVANCE · DRAG TO TURN</span><span class="hint-touch">USE THE ARROWS TO BROWSE · DRAG TO TURN</span><a href="shop.html">View the full range</a></div>
+          <div class="showroom-footer mono"><span>USE THE ARROWS TO BROWSE · DRAG TO TURN</span><a href="shop.html">View the full range</a></div>
         </div>
       </section>
       <section class="cooling-field" aria-labelledby="cool-title">
@@ -73,7 +73,7 @@
     const section=$('.showroom-reel'),track=$('.showroom-track'),hero=$('.molten-hero');
     const pieces=[...track.children], prev=$('#showroom-prev'),next=$('#showroom-next'),meter=$('#showroom-count');
     const lastIndex=pieces.length-1, clamp=v=>Math.max(0,Math.min(lastIndex,v));
-    let latched=-1e9,lockUntil=0,travel=0,position=0,target=0,last=-1,anim=0,frame=0,previousY=scrollY,previousTime=performance.now(),active=0;
+    let position=0,target=0,last=-1,anim=0,frame=0,previousY=scrollY,previousTime=performance.now(),active=0;
     // Hero headline reacts to page scroll speed (unchanged behaviour)
     function heroDraw(now){
       frame=0;
@@ -86,7 +86,7 @@
       previousY=y;previousTime=now;
     }
     const queue=()=>{if(!frame)frame=requestAnimationFrame(heroDraw);};
-    // The showroom only moves sideways while the wheel is used over a product
+    // The showroom only moves with the arrow buttons (and arrow keys); page scroll is never captured
     function render(){
       if(!F.reduce.matches)track.style.transform='translate3d('+(-position*100)+'%,0,0)';
       active=Math.round(position);
@@ -106,25 +106,6 @@
     }
     const kick=()=>{if(!anim)anim=requestAnimationFrame(animate);}
     function go(index){target=clamp(index);if(F.reduce.matches){position=target;render();}else kick();}
-    const models=[...track.querySelectorAll('.showroom-model')];
-    // Pieces fade to inert while sliding, so hit-test the model boxes instead of relying on event.target
-    const overModel=(x,y)=>models.some(m=>{const r=m.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});
-    $('.showroom-window').addEventListener('wheel',event=>{
-      // A gesture that starts over a piece stays with the showroom until the wheel pauses (600 ms)
-      if(F.reduce.matches||!overModel(event.clientX,event.clientY)&&event.timeStamp-latched>600)return;
-      const unit=event.deltaMode===1?33:event.deltaMode===2?innerHeight:1;
-      const delta=(Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY)*unit;
-      // At the first/last piece let the page keep scrolling normally
-      if(!delta||(delta<0&&target<=0)||(delta>0&&target>=lastIndex))return;
-      event.preventDefault();
-      const t=event.timeStamp;
-      if(t-latched>600)travel=0;
-      latched=t;
-      // One piece per gesture step: works for mouse-wheel notches and trackpads alike
-      if(t<lockUntil)return;
-      travel+=delta;
-      if(Math.abs(travel)>=45){go(Math.round(target)+Math.sign(travel));travel=0;lockUntil=t+430;}
-    },{passive:false});
     prev.onclick=()=>go(active-1);next.onclick=()=>go(active+1);
     section.addEventListener('keydown',event=>{
       if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'||F.reduce.matches)return;
