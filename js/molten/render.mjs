@@ -39,12 +39,12 @@ export function start({page}){
     else if(idle){aimX=.66+Math.sin(heroTime*.53)*.12;aimY=.47+Math.cos(heroTime*.43)*.12;}
     const ease=reduced.matches?1:.075;
     x+=(aimX-x)*ease;y+=(aimY-y)*ease;
-    const narrow=heroSize.width/heroSize.height<1.04;
+    const narrow=mobile.matches;
     send(host,heroSize,modelDpr(),{
       pool:{time:reduced.matches?4:heroTime,cool:p*.66,x,y,heat:reduced.matches?.42:idle?.42:.89,
         resolution:Math.min(shaderScale,mobile.matches?.55:.67)},
       model:{id:'no10',turn:-.34-p*.89+(reduced.matches?0:Math.sin(heroTime*.44)*.045),
-        tilt:.07+p*.20,cx:narrow?.51:.718,cy:narrow?.552-p*.08:.227-p*.065,
+        tilt:.07+p*.20,cx:narrow?.51:.718,cy:narrow?.328-p*.08:.237-p*.065,
         fill:narrow?.84:.49,maxHeight:narrow?.26:.34,elevation:narrow?.49:.48,
         hero:true,hot:Math.max(0,.41-p*.52)}
     },hero);
@@ -73,7 +73,7 @@ export function start({page}){
     });
   }
   const inView=(top,height)=>scroll+viewport>top&&scroll<top+height;
-  const storyActive=()=>story&&scroll+viewport>storyTop+48&&scroll<storyTop+storySize.height;
+  const storyActive=()=>story?.isConnected&&scroll+viewport>storyTop+48&&scroll<storyTop+storySize.height;
   const animated=()=>!reduced.matches&&(hero&&inView(heroTop,heroHeight)||storyActive()||working.has(stages[stageIndex]));
   function draw(now){
     frame=0;

@@ -112,7 +112,7 @@ F.rateList=(rates,interactive=false)=>{
  const cheap=Math.min(...rates.map(r=>r.cost)),fast=Math.min(...rates.map(r=>r.transit));
  const cheapest=rates.find(r=>r.cost===cheap)?.id,fastest=[...rates].filter(r=>r.transit===fast).sort((a,b)=>a.cost-b.cost)[0]?.id;
  const tag=interactive?'label':'div';
- return '<div class="rate-list">'+rates.map(r=>'<'+tag+' class="rate">'+(interactive?'<input type="radio" name="rate" value="'+r.id+'" required>':'')+'<span><strong>'+r.carrier+' '+r.service+'</strong><small>'+r.transit+' business day'+(r.transit===1?'':'s')+' · '+F.date(r.delivery)+'</small><span class="rate-tags">'+(r.id===cheapest?'<small>Lowest price</small>':'')+(r.id===fastest?'<small>Fastest</small>':'')+'</span></span><b class="mono">'+(r.cost?money(r.cost):'Free')+'</b></'+tag+'>').join('')+'</div>';
+ return '<div class="rate-list">'+rates.map(r=>'<'+tag+' class="rate" data-delivery="'+e(r.delivery)+'">'+(interactive?'<input type="radio" name="rate" value="'+r.id+'" required>':'')+'<span><strong>'+r.carrier+' '+r.service+'</strong><small>'+r.transit+' business day'+(r.transit===1?'':'s')+' · '+F.date(r.delivery)+'</small><span class="rate-tags">'+(r.id===cheapest?'<small>Lowest price</small>':'')+(r.id===fastest?'<small>Fastest</small>':'')+'</span></span><b class="mono">'+(r.cost?money(r.cost):'Free')+'</b></'+tag+'>').join('')+'</div>';
 };
 F.pages.product=()=>{
  const p=F.product(F.query.get('p'));
@@ -153,7 +153,7 @@ F.pages.product=()=>{
  function invalidate(){quoteVersion++;$('#estimate-result').textContent='';}
  function update(){
   const v=selected(),price=$('#product-price');
-  price.innerHTML=money(v.price)+(p.compare>v.price?' <s>'+money(p.compare)+'</s>':'');
+  price.innerHTML=F.retailPrice?F.retailPrice(p,v):money(v.price)+(p.compare>v.price?' <s>'+money(p.compare)+'</s>':'');
   if(!F.reduce.matches)price.animate([{transform:'translateY(5px)',opacity:.4},{transform:'none',opacity:1}],180);
   quantity();qty.value=Math.min(+qty.value||1,+qty.max);quantity();
   $('#stock').textContent=(v.stock?v.stock+' in stock':'Sold out')+' / '+v.sku;
@@ -195,6 +195,7 @@ document.addEventListener('click',event=>{
   clearTimeout(addFeedback.get(b));
   label.textContent=b.classList.contains('quick')?'✓':'Added';
   addFeedback.set(b,setTimeout(()=>{label.textContent=original;},850));
+  document.dispatchEvent(new CustomEvent('ferrous-added',{detail:b}));
  }
 });
 F.motion=()=>{
@@ -221,7 +222,7 @@ document.addEventListener('pointermove',event=>{
  b.style.setProperty('--mx',x+'px');b.style.setProperty('--my',y+'px');magnet=b;
 },{passive:true});
 document.addEventListener('DOMContentLoaded',()=>{
- chrome();(F.pages[F.page]||F.pages['404'])();F.motion();
+ chrome();F.retailChrome?.();(F.pages[F.page]||F.pages['404'])();F.motion();
  if('IntersectionObserver' in window&&!F.reduce.matches){
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
    if(entry.isIntersecting){entry.target.classList.add('arrived');observer.unobserve(entry.target);}

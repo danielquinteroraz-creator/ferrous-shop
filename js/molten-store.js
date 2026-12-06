@@ -169,7 +169,7 @@
     const run=()=>{
       if(loading)return;loading=true;
       const fallback=()=>document.body.classList.add('molten-fallback');
-      import('./molten/render.mjs').then(mod=>{if(!mod.start({page:F.page}))fallback();}).catch(fallback);
+      import('./molten/render.mjs?v=5').then(mod=>{if(!mod.start({page:F.page}))fallback();}).catch(fallback);
     };
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,350)));
     addEventListener('pageshow',event=>{if(event.persisted){loading=false;run();}});
@@ -178,7 +178,7 @@
   // Preserve the native click, file navigation and history paths outside the storefront.
   if(/^https?:$/.test(location.protocol)){
     let leaving=false;
-    const oldGo=F.go, store=/\/(index|shop|product|checkout|order)\.html$/;
+    const oldGo=F.go, store=/\/(index|shop|product|checkout|order|wishlist)\.html$/;
     function wipe(to){
       if(leaving)return;
       if(F.reduce.matches||!store.test(new URL(to,location.href).pathname)){oldGo(to);return;}

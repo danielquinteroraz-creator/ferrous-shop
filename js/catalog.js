@@ -23,7 +23,7 @@ window.F = {
     });
   } else F.go = href => location.assign(href);
 
-  const defaults = {cart:[], products:{}, orders:[], emails:[], notices:[], email:'', ribbon:false};
+  const defaults = {cart:[], products:{}, orders:[], emails:[], notices:[], wishlist:[], recent:[], helpful:[], email:'', ribbon:false};
   F.read = key => {
     if (Object.hasOwn(fileState,key)) return fileState[key];
     try {
@@ -62,8 +62,9 @@ window.F = {
     ['trivet','Foundry Trivet','Tools',28,1.8,[9,9,2],9,'A low iron stand that gives a hot pot and your table some breathing room.']
   ];
   F.categories = ['Cast iron','Carbon steel','Tools','Care'];
-  F.seed = records.map(([id,title,category,price,weight,dims,stock,description]) => ({
-    id,title,category,description,fragile:id==='braiser',photos:[id],compare:id==='no10'?112:0,
+  F.seed = records.map(([id,title,category,price,weight,dims,stock,description],i) => ({
+    id,title,category,description,fragile:id==='braiser',photos:[id],compare:({no10:112,steel:104,scraper:16,wax:18}[id]||0),
+    reviews:{rating:[4.7,4.8,4.9,4.8,4.7,4.6,4.8,4.9,4.5,4.7,4.6,4.4,3.9,4.6][i],count:[95,128,71,157,112,87,104,63,85,57,92,47,22,69][i]},
     variants:[{name:['no10','wok','steel'].includes(id)?'Seasoned':'Standard',sku:'FS-'+id.toUpperCase(),price,weight,dims,stock},
       ...(['no10','wok','steel'].includes(id)?[{name:'Raw',sku:'FS-'+id.toUpperCase()+'-R',price:price-8,weight,dims,stock:4}]:[])]
   }));
