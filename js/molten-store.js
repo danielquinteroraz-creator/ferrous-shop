@@ -34,7 +34,7 @@
         <div class="showroom-pin">
           <header class="showroom-header"><div><p class="eyebrow">FERROUS FOUNDRY / RANGE 01</p><h2 id="showroom-title">The showroom.</h2></div><div class="showroom-controls"><button class="icon" type="button" id="showroom-prev" aria-label="Previous product">‹</button><span class="mono" id="showroom-count">01 / 09</span><button class="icon" type="button" id="showroom-next" aria-label="Next product">›</button></div></header>
           <div class="showroom-window"><div class="showroom-track">${editions.map((id,i)=>preview(F.product(id),i)).join('')}</div></div>
-          <div class="showroom-footer mono"><span>SCROLL TO ADVANCE · DRAG TO TURN</span><a href="shop.html">View the full range</a></div>
+          <div class="showroom-footer mono"><span class="hint-hover">SCROLL OVER A PIECE TO ADVANCE · DRAG TO TURN</span><span class="hint-touch">USE THE ARROWS TO BROWSE · DRAG TO TURN</span><a href="shop.html">View the full range</a></div>
         </div>
       </section>
       <section class="cooling-field" aria-labelledby="cool-title">
@@ -70,39 +70,61 @@
   };
 
   function showroom(){
-    const section=$('.showroom-reel'),pin=$('.showroom-pin'),track=$('.showroom-track'),hero=$('.molten-hero');
+    const section=$('.showroom-reel'),track=$('.showroom-track'),hero=$('.molten-hero');
     const pieces=[...track.children], prev=$('#showroom-prev'),next=$('#showroom-next'),meter=$('#showroom-count');
-    let start=0,span=1,last=-1,frame=0,previousY=scrollY,previousTime=performance.now(),active=0;
-    function measure(){
-      start=section.getBoundingClientRect().top+scrollY;
-      span=Math.max(1,section.offsetHeight-pin.offsetHeight);
-      queue();
-    }
-    function draw(now){
+    const lastIndex=pieces.length-1, clamp=v=>Math.max(0,Math.min(lastIndex,v));
+    let latched=-1e9,lockUntil=0,travel=0,position=0,target=0,last=-1,anim=0,frame=0,previousY=scrollY,previousTime=performance.now(),active=0;
+    // Hero headline reacts to page scroll speed (unchanged behaviour)
+    function heroDraw(now){
       frame=0;
       const y=scrollY, velocity=Math.min(1,Math.abs(y-previousY)/Math.max(15,now-previousTime)/3);
       if(!F.reduce.matches&&y<innerHeight){
         hero.style.setProperty('--headline-width',(69-velocity*8)+'%');
         hero.style.setProperty('--shimmer',velocity.toFixed(2));
+        if(velocity>.006)queue();
       }
-      const position=F.reduce.matches?0:Math.max(0,Math.min(pieces.length-1,(y-start)/span*(pieces.length-1)));
+      previousY=y;previousTime=now;
+    }
+    const queue=()=>{if(!frame)frame=requestAnimationFrame(heroDraw);};
+    // The showroom only moves sideways while the wheel is used over a product
+    function render(){
       if(!F.reduce.matches)track.style.transform='translate3d('+(-position*100)+'%,0,0)';
       active=Math.round(position);
       if(active!==last){
         last=active;section.dataset.active=active;
         meter.textContent=displayNumber(active)+' / '+String(pieces.length).padStart(2,'0');
-        prev.disabled=active===0;next.disabled=active===pieces.length-1;
+        prev.disabled=active===0;next.disabled=active===lastIndex;
         document.dispatchEvent(new CustomEvent('showroomchange',{detail:active}));
-        if(!F.reduce.matches)pieces.forEach((piece,i)=>{piece.inert=Math.abs(i-position)>.66;});
-      }else if(!F.reduce.matches)pieces.forEach((piece,i)=>{piece.inert=Math.abs(i-position)>.68;});
-      if(!F.reduce.matches&&y<innerHeight&&velocity>.006)queue();
-      previousY=y;previousTime=now;
+      }
+      if(!F.reduce.matches)pieces.forEach((piece,i)=>{piece.inert=Math.abs(i-position)>.66;});
     }
-    const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};
-    function go(index){
-      const step=Math.max(0,Math.min(pieces.length-1,index));
-      scrollTo({top:start+span*step/(pieces.length-1),behavior:'instant'});
+    function animate(){
+      anim=0;
+      position+=(target-position)*.16;
+      if(Math.abs(target-position)<.002)position=target;else anim=requestAnimationFrame(animate);
+      render();
     }
+    const kick=()=>{if(!anim)anim=requestAnimationFrame(animate);}
+    function go(index){target=clamp(index);if(F.reduce.matches){position=target;render();}else kick();}
+    const models=[...track.querySelectorAll('.showroom-model')];
+    // Pieces fade to inert while sliding, so hit-test the model boxes instead of relying on event.target
+    const overModel=(x,y)=>models.some(m=>{const r=m.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});
+    $('.showroom-window').addEventListener('wheel',event=>{
+      // A gesture that starts over a piece stays with the showroom until the wheel pauses (600 ms)
+      if(F.reduce.matches||!overModel(event.clientX,event.clientY)&&event.timeStamp-latched>600)return;
+      const unit=event.deltaMode===1?33:event.deltaMode===2?innerHeight:1;
+      const delta=(Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY)*unit;
+      // At the first/last piece let the page keep scrolling normally
+      if(!delta||(delta<0&&target<=0)||(delta>0&&target>=lastIndex))return;
+      event.preventDefault();
+      const t=event.timeStamp;
+      if(t-latched>600)travel=0;
+      latched=t;
+      // One piece per gesture step: works for mouse-wheel notches and trackpads alike
+      if(t<lockUntil)return;
+      travel+=delta;
+      if(Math.abs(travel)>=45){go(Math.round(target)+Math.sign(travel));travel=0;lockUntil=t+430;}
+    },{passive:false});
     prev.onclick=()=>go(active-1);next.onclick=()=>go(active+1);
     section.addEventListener('keydown',event=>{
       if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'||F.reduce.matches)return;
@@ -110,10 +132,10 @@
     });
     function motion(){
       if(F.reduce.matches){track.style.removeProperty('transform');pieces.forEach(piece=>{piece.inert=false;});}
-      measure();
+      else render();
     }
-    F.reduce.addEventListener('change',motion);addEventListener('resize',measure,{passive:true});
-    addEventListener('scroll',queue,{passive:true});document.fonts.ready.then(measure);motion();
+    F.reduce.addEventListener('change',motion);
+    addEventListener('scroll',queue,{passive:true});motion();
   }
 
   const shop=F.pages.shop;

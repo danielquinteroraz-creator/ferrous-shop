@@ -35,8 +35,8 @@ body:not([data-page=admin]) .molten-hero h1{font-weight:870;font-size:clamp(3rem
 .furnace-ticker{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 15px;padding:12px var(--gutter);border-block:1px solid #633825;background:#24140d;color:#ffc4a3;font-size:.69rem;text-transform:uppercase;letter-spacing:.055em}
 .furnace-ticker i,.terminal-header i{display:inline-block;width:7px;height:7px;background:#ff743b;box-shadow:0 0 10px #ff743b;transform:rotate(45deg)}
 .furnace-ticker a{min-height:31px;display:inline-flex;align-items:center}
-.showroom-reel{height:565svh;background:#110d0c}
-.showroom-pin{height:100svh;position:sticky;top:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 61% 56%,#392016 1%,transparent 60%),#120e0d}
+.showroom-reel{background:#110d0c}
+.showroom-pin{height:100svh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 61% 56%,#392016 1%,transparent 60%),#120e0d}
 .showroom-header{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:clamp(18px,4.5vh,54px) var(--gutter) 12px;border-bottom:1px solid #4b3329}
 .showroom-header .eyebrow{margin:0 0 5px}
 .showroom-header h2{font-size:clamp(2.65rem,5.6vw,6.35rem);margin:0}
@@ -208,7 +208,6 @@ body:is([data-page=index],[data-page=shop],[data-page=product],[data-page=checko
  .furnace-ticker{font-size:.62rem;gap:8px 12px}
  .furnace-ticker i:nth-of-type(2){display:none}
  .furnace-ticker a{min-height:44px}
- .showroom-reel{height:495svh}
  .showroom-header{padding:14px var(--gutter) 10px;align-items:end}
  .showroom-header h2{font-size:clamp(1.94rem,7.4vw,3.7rem)}
  .showroom-header .eyebrow{font-size:.57rem}
@@ -303,3 +302,6 @@ body.molten-fallback .hero-gl{background:#1c0f09 url('../assets/img/pour-600.web
 @media(max-width:700px){
  .showroom-model{min-height:0}
 }
+
+.showroom-footer .hint-touch{display:none}
+@media (hover:none),(pointer:coarse){.showroom-footer .hint-hover{display:none}.showroom-footer .hint-touch{display:inline}}
