@@ -23,17 +23,35 @@
   const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
   const chooseVariant = product => product.variants.find(variant => variant.stock > 0) || product.variants[0];
 
+  // Map common Spanish shopping words onto the English catalog vocabulary so
+  // "sartén No. 10" finds the No. 10 Skillet. Applied to the shopper's text only.
+  const synonyms = [
+    [/\bsartenes?\b|\bparrillas?\b/g, 'skillet pan'], [/\bwoks?\b/g, 'wok'],
+    [/\bollas?\b|\bcacerolas?\b|\bhornos? holandes(es)?\b|\bcocotte\b/g, 'dutch oven'],
+    [/\bplanchas?\b|\bcomal(es)?\b/g, 'plancha griddle'], [/\bcuchillos?\b/g, 'knife'],
+    [/\brasquetas?\b|\bespatulas?\b|\braspadores?\b/g, 'scraper'], [/\bestropajos?\b|\bmalla\b/g, 'chainmail scrubber'],
+    [/\bceras?\b|\bcurado\b|\bcurar\b/g, 'wax seasoning'], [/\bfundas?\b|\bmangos?\b/g, 'sleeve handle'],
+    [/\bsalvamanteles\b|\bposafuentes\b/g, 'trivet'], [/\besmaltad[ao]s?\b/g, 'enamel'],
+    [/\bhierro fundido\b/g, 'cast iron'], [/\bacero al carbono\b/g, 'carbon steel'],
+    [/\bn(?:o|ro|um|umero)?\s*[.ºo°]?\s*(\d{1,2})\b/g, 'no $1']
+  ];
+  const fold = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const toCatalogWords = text => synonyms.reduce((out, [pattern, value]) => out.replace(pattern, value), fold(text));
+
   function retrieveProducts(message) {
-    const tokens = [...new Set(words(message).filter(word => word.length > 2 && !ignored.has(word)))];
-    const normalized = words(message).join(' ');
+    const query = toCatalogWords(message);
+    const tokens = [...new Set(words(query).filter(word => (word.length > 2 || /^\d+$/.test(word)) && !ignored.has(word)))];
+    const normalized = words(query).join(' ');
+    const sizes = [...normalized.matchAll(/\bno (\d{1,2})\b/g)].map(match => match[1]);
     return F.products().flatMap(product => {
       const name = words(product.title);
       const slug = words(product.id).join(' ');
       const category = words(product.category);
       const tags = words([product.tags || ''].flat().join(' '));
       const description = words(product.description);
+      const size = name[0] === 'no' && /^\d+$/.test(name[1]) ? name[1] : null;
       const exact = (' ' + normalized + ' ').includes(' ' + name.join(' ') + ' ') ||
-        (' ' + normalized + ' ').includes(' ' + slug + ' ');
+        (' ' + normalized + ' ').includes(' ' + slug + ' ') || (size !== null && sizes.includes(size));
       const score = tokens.reduce((total, word) => total + (name.includes(word) ? 6 : 0) +
         (category.includes(word) ? 3 : 0) + (tags.includes(word) ? 3 : 0) +
         (description.includes(word) ? 1 : 0), exact ? 30 : 0);
