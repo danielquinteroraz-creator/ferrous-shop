@@ -8,6 +8,10 @@ Double-click `index.html` for direct-file mode or serve this directory using any
 
 The Molten graphics run over HTTP in browsers with WebGL 2 and OffscreenCanvas. Three.js loads from the local vendor directory after the headline paints. Direct-file mode and browsers without WebGL use the photo and CSS presentation with the same commerce flow.
 
+## AI assistant
+
+Ask the Foundry sends chat to a small Cloudflare Worker (`worker/`) that calls Workers AI (Llama 3.3 70B) on the free daily allowance; the browser holds no keys and the Worker only accepts requests from the store's own origins. Catalog, policy and shipping context is built in the browser from storefront data, and the assistant falls back to local scripted answers if the Worker is unavailable or the free allowance runs out. Demo order lookups use the exact order number from this browser. Deploy with `cd worker && npx wrangler deploy`. For production, the same Worker can call the Claude API with the key stored as a Worker secret.
+
 ## Client acceptance test
 
 1. Open Shop, choose No. 10 Skillet, select Raw and add one to the cart. Open the cart and start checkout.
