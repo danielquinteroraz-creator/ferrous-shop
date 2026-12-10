@@ -1,0 +1,8 @@
+AddType text/javascript .mjs
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set X-Robots-Tag "noindex"
+</IfModule>

@@ -3,6 +3,7 @@
 const ALLOWED_ORIGINS = [
   'https://danielquinteroraz-creator.github.io',
   'https://ferrous-foundry-store.netlify.app',
+  'https://ferrous.crostudio.org',
   'http://localhost:8812'
 ];
 const MAX_MESSAGES = 12;
